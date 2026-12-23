@@ -1,0 +1,1174 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Mortgage Strategy Comparison</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <style>
+        body {
+            background: #f1f5f9;
+            font-size: 13px;
+            color: #1e293b;
+        }
+
+        .container-fluid {
+            max-width: 1800px;
+        }
+
+        .card {
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, .03);
+        }
+
+        .parameter-grid {
+            display: grid;
+            grid-template-columns: repeat(8, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .form-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: #64748b;
+            margin-bottom: 5px;
+        }
+
+        .form-control {
+            font-size: 13px;
+            padding: 6px 9px;
+            border-color: #dbe3ec;
+            border-radius: 6px;
+        }
+
+        .form-control:focus {
+            border-color: #648cb5;
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, .08);
+        }
+
+        .section-title {
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .metric-label {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .metric-value {
+            font-size: 21px;
+            font-weight: 700;
+            margin-top: 3px;
+        }
+
+        .strategy-card {
+            height: 100%;
+            border-top: 3px solid;
+        }
+
+        .strategy-1 {
+            border-top-color: #64748b;
+        }
+
+        .strategy-2 {
+            border-top-color: #d6a64c;
+        }
+
+        .strategy-3 {
+            border-top-color: #6479d8;
+        }
+
+        .strategy-4 {
+            border-top-color: #438e80;
+        }
+
+        .strategy-name {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .strategy-description {
+            color: #64748b;
+            font-size: 12px;
+            margin-bottom: 16px;
+        }
+
+        .strategy-cost {
+            font-size: 27px;
+            font-weight: 700;
+            line-height: 1.4;
+        }
+
+        .detail-line {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 0;
+            font-size: 13px;
+        }
+
+        .detail-line span:first-child {
+            color: #64748b;
+        }
+
+        .detail-line span:last-child {
+            font-weight: 500;
+            white-space: nowrap;
+            text-align: right;
+        }
+
+        .rate-box {
+            background: #f1f5f9;
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 12px;
+        }
+
+        .rate-value {
+            font-size: 26px;
+            font-weight: 700;
+        }
+
+        .positive {
+            color: #368047 !important;
+        }
+
+        .negative {
+            color: #c24141 !important;
+        }
+
+        .neutral {
+            color: #64748b;
+        }
+
+        .table {
+            font-size: 12px;
+            margin-bottom: 0;
+        }
+
+        .table th {
+            background: #f8fafc;
+            color: #64748b;
+            font-weight: 600;
+            white-space: nowrap;
+            padding: 11px 9px;
+        }
+
+        .table td {
+            padding: 12px 9px;
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+
+        .best-row td {
+            background: #f0fdf4;
+        }
+
+        .chart-track {
+            height: 23px;
+            background: #f1f5f9;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .chart-bar {
+            height: 100%;
+            border-radius: 5px;
+            transition: width .25s ease;
+        }
+
+        .assumptions {
+            color: #64748b;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        @media (max-width: 1200px) {
+            .parameter-grid {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .parameter-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container-fluid px-3 py-3">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="section-title">Mortgage Strategy Comparison</div>
+
+        <button class="btn btn-sm btn-outline-secondary"
+                onclick="resetInputs()">
+            Reset
+        </button>
+    </div>
+
+    <div class="card p-3 mb-3">
+
+        <div class="parameter-grid">
+
+            <div>
+                <label class="form-label">Loan Amount</label>
+                <input id="loan" class="form-control"
+                       type="number" value="500000" min="1" step="10000">
+            </div>
+
+            <div>
+                <label class="form-label">Interest Rate (%)</label>
+                <input id="interest" class="form-control"
+                       type="number" value="4.5" min="0" step="0.1">
+            </div>
+
+            <div>
+                <label class="form-label">Standard Tilgung (%)</label>
+                <input id="tilgung1" class="form-control"
+                       type="number" value="2" min="0.1" step="0.1">
+            </div>
+
+            <div>
+                <label class="form-label">Reduced Tilgung (%)</label>
+                <input id="tilgung2" class="form-control"
+                       type="number" value="1.5" min="0.1" step="0.1">
+            </div>
+
+            <div>
+                <label class="form-label">Additional Monthly Contribution</label>
+                <input id="additionalContribution" class="form-control"
+                       type="number" value="0" min="0" step="50">
+            </div>
+
+            <div>
+                <label class="form-label">Investment Return (%)</label>
+                <input id="investmentReturn" class="form-control"
+                       type="number" value="8" step="0.5">
+            </div>
+
+            <div>
+                <label class="form-label">Investment Tax (%)</label>
+                <input id="investmentTax" class="form-control"
+                       type="number" value="26.375"
+                       min="0" max="100" step="0.125">
+            </div>
+
+            <div>
+                <label class="form-label">Investment Cycle (Years)</label>
+                <input id="cycle" class="form-control"
+                       type="number" value="5" min="1" max="50" step="1">
+            </div>
+
+        </div>
+
+        <div id="validationError"
+             class="alert alert-danger py-2 mt-3 mb-0 d-none">
+        </div>
+
+    </div>
+
+    <div class="row g-3 mb-3">
+
+        <div class="col-xl-2 col-md-4 col-6">
+            <div class="card p-3 h-100">
+                <div class="metric-label">Standard Monthly Mortgage</div>
+                <div id="budget" class="metric-value"></div>
+            </div>
+        </div>
+
+        <div class="col-xl-2 col-md-4 col-6">
+            <div class="card p-3 h-100">
+                <div class="metric-label">Reduced Monthly Mortgage</div>
+                <div id="reducedRate" class="metric-value"></div>
+            </div>
+        </div>
+
+        <div class="col-xl-2 col-md-4 col-6">
+            <div class="card p-3 h-100">
+                <div class="metric-label">Monthly Difference</div>
+                <div id="saving" class="metric-value"></div>
+            </div>
+        </div>
+
+        <div class="col-xl-2 col-md-4 col-6">
+            <div class="card p-3 h-100">
+                <div class="metric-label">Additional Monthly Contribution</div>
+                <div id="additional" class="metric-value"></div>
+            </div>
+        </div>
+
+        <div class="col-xl-2 col-md-4 col-6">
+            <div class="card p-3 h-100">
+                <div class="metric-label">Total Monthly Contribution</div>
+                <div id="monthlyInvestment"
+                     class="metric-value positive"></div>
+            </div>
+        </div>
+
+        <div class="col-xl-2 col-md-4 col-6">
+            <div class="card p-3 h-100">
+                <div class="metric-label">Annual Contribution</div>
+                <div id="annualInvestment"
+                     class="metric-value positive"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <div id="strategyCards" class="row g-3 mb-3"></div>
+
+    <div class="card mb-3">
+
+        <div class="p-3 section-title">Strategy Comparison</div>
+
+        <div class="table-responsive">
+
+            <table class="table align-middle">
+
+                <thead>
+                <tr>
+                    <th>Strategy</th>
+                    <th>Tilgung</th>
+                    <th>Monthly Mortgage</th>
+                    <th>Monthly Budget*</th>
+                    <th>Duration</th>
+                    <th>Total Interest</th>
+                    <th>Profit After Tax</th>
+                    <th>Net Financing Cost</th>
+                    <th>Net Savings</th>
+                    <th>Equivalent Rate</th>
+                </tr>
+                </thead>
+
+                <tbody id="results"></tbody>
+
+            </table>
+
+        </div>
+
+        <div class="px-3 py-2 text-secondary small">
+            * Monthly budget includes savings or investment contributions.
+            Strategy 4 uses the monthly average.
+        </div>
+
+    </div>
+
+    <div class="row g-3 mb-3">
+
+        <div class="col-xl-5">
+
+            <div class="card p-3 h-100">
+
+                <div class="section-title mb-3">
+                    Net Savings Compared to Standard
+                </div>
+
+                <div id="savingsChart"></div>
+
+            </div>
+
+        </div>
+
+        <div class="col-xl-7">
+
+            <div class="card p-3 h-100">
+
+                <div class="section-title mb-3">
+                    Sondertilgung per Complete Cycle
+                </div>
+
+                <div class="table-responsive">
+
+                    <table class="table">
+
+                        <thead>
+                        <tr>
+                            <th>Strategy</th>
+                            <th>Cycle</th>
+                            <th>Contribution</th>
+                            <th>Profit After Tax</th>
+                            <th>Sondertilgung</th>
+                        </tr>
+                        </thead>
+
+                        <tbody id="specialResults"></tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="card p-3">
+
+        <details>
+
+            <summary class="section-title">
+                Calculation Assumptions
+            </summary>
+
+            <div class="assumptions mt-3">
+                <ul class="mb-0">
+                    <li>Interest rate remains constant throughout financing.</li>
+                    <li>Standard strategy uses the standard initial Tilgung.</li>
+                    <li>Strategies 2–4 use the reduced initial Tilgung.</li>
+                    <li>Additional monthly contribution applies only to Strategies 2–4.</li>
+                    <li>Strategy 2 accumulates cash and makes a Sondertilgung every December.</li>
+                    <li>Strategy 3 invests at the beginning of each month and liquidates every December.</li>
+                    <li>Strategy 4 invests the full annual contribution every January and liquidates after the selected cycle.</li>
+                    <li>Strategy 4 requires sufficient cash for the annual upfront investment.</li>
+                    <li>Investment returns are constant and compounded monthly.</li>
+                    <li>Investment tax applies only to positive profits at liquidation.</li>
+                    <li>Tax allowances, loss offsets and investment fees are not included.</li>
+                    <li>Remaining investments are liquidated when the mortgage is repaid.</li>
+                    <li>Unused investment proceeds remain with the borrower.</li>
+                    <li>No contractual Sondertilgung limits are assumed.</li>
+                    <li>Net financing cost = total mortgage interest minus investment profit after tax.</li>
+                    <li>Equivalent interest rate represents a hypothetical mortgage rate producing the same net financing cost at the respective monthly budget.</li>
+                    <li>Equivalent interest rate is not the contractual Effektivzins.</li>
+                    <li>Strategies with additional contributions use a higher budget than Strategy 1.</li>
+                    <li>Inflation and refinancing are not included.</li>
+                </ul>
+            </div>
+
+        </details>
+
+    </div>
+
+</div>
+
+<script>
+
+    const get = id => Number(document.getElementById(id).value);
+
+    const set = (id, value) =>
+        document.getElementById(id).textContent = value;
+
+    const euro = value =>
+        value.toLocaleString("de-DE", {
+            style: "currency",
+            currency: "EUR"
+        });
+
+    const percent = value =>
+        (Math.abs(value) < 0.0005 ? 0 : value).toFixed(3) + " %";
+
+    const duration = months =>
+        Math.floor(months / 12) + "y " + months % 12 + "m";
+
+    const color = value =>
+        value > 0.005 ? "positive" :
+        value < -0.005 ? "negative" : "neutral";
+
+    const signedEuro = value =>
+        (value > 0.005 ? "+" : "") + euro(value);
+
+    const signedPercent = value =>
+        (value > 0.0005 ? "+" : "") + percent(value);
+
+
+    function equivalentRate(loan, cost, budget) {
+
+        let low = -99;
+        let high = budget * 1200 / loan - 0.000001;
+
+        for (let i = 0; i < 80; i++) {
+
+            const rate = (low + high) / 2;
+
+            let debt = loan;
+            let totalInterest = 0;
+            let months = 0;
+
+            while (debt > 0.000001 && months < 12000) {
+
+                const interest = debt * rate / 1200;
+
+                totalInterest += interest;
+
+                debt = Math.max(0, debt + interest - budget);
+
+                months++;
+            }
+
+            if (debt > 0.000001 || totalInterest > cost) {
+                high = rate;
+            } else {
+                low = rate;
+            }
+        }
+
+        return (low + high) / 2;
+    }
+
+
+    function simulate(
+        loan,
+        interest,
+        tilgung,
+        budget,
+        type,
+        investmentReturn,
+        tax,
+        cycle = 1,
+        additionalContribution = 0
+    ) {
+
+        const monthlyRate = loan * (interest + tilgung) / 1200;
+
+        const saving = type === "standard"
+            ? 0
+            : Math.max(0, budget - monthlyRate)
+                + additionalContribution;
+
+        const monthlyBudget = monthlyRate + saving;
+
+        const growth = Math.pow(1 + investmentReturn / 100, 1 / 12);
+
+        const cycleMonths = type === "annual" ? cycle * 12 : 12;
+
+        let debt = loan;
+        let months = 0;
+        let totalInterest = 0;
+        let totalSpecial = 0;
+        let totalProfit = 0;
+        let totalContribution = 0;
+        let unusedProceeds = 0;
+
+        let invested = 0;
+        let investment = 0;
+
+        let cycleValue = 0;
+        let cycleContribution = 0;
+
+
+        for (let m = 0; m < cycleMonths; m++) {
+
+            let contribution = 0;
+
+            if (type === "cash" || type === "monthly") {
+                contribution = saving;
+            }
+
+            if (type === "annual" && m % 12 === 0) {
+                contribution = saving * 12;
+            }
+
+            cycleValue += contribution;
+            cycleContribution += contribution;
+
+            if (type === "monthly" || type === "annual") {
+                cycleValue *= growth;
+            }
+        }
+
+        const cycleGrossProfit = cycleValue - cycleContribution;
+
+        const cycleTax = Math.max(0, cycleGrossProfit) * tax / 100;
+
+        const cycleProfit = cycleGrossProfit - cycleTax;
+
+        const cycleSpecial = cycleValue - cycleTax;
+
+
+        while (debt > 0.000001 && months < 1200) {
+
+            const monthlyInterest = debt * interest / 1200;
+
+            const payment = Math.min(
+                monthlyRate,
+                debt + monthlyInterest
+            );
+
+            let contribution = 0;
+
+            const finalRegularPayment =
+                debt + monthlyInterest <= monthlyRate;
+
+            if (!finalRegularPayment) {
+
+                if (type === "cash" || type === "monthly") {
+                    contribution = saving;
+                }
+
+                if (type === "annual" && months % 12 === 0) {
+                    contribution = saving * 12;
+                }
+            }
+
+            invested += contribution;
+            investment += contribution;
+            totalContribution += contribution;
+
+            if (type === "monthly" || type === "annual") {
+                investment *= growth;
+            }
+
+            totalInterest += monthlyInterest;
+
+            debt = Math.max(
+                0,
+                debt + monthlyInterest - payment
+            );
+
+            months++;
+
+
+            if (months % cycleMonths === 0 || debt <= 0.000001) {
+
+                const grossProfit = investment - invested;
+
+                const taxAmount =
+                    Math.max(0, grossProfit) * tax / 100;
+
+                const netProfit = grossProfit - taxAmount;
+
+                const available =
+                    Math.max(0, investment - taxAmount);
+
+                const special = Math.min(debt, available);
+
+                totalProfit += netProfit;
+                totalSpecial += special;
+                unusedProceeds += available - special;
+
+                debt -= special;
+
+                invested = 0;
+                investment = 0;
+            }
+        }
+
+
+        const netCost = totalInterest - totalProfit;
+
+        const finished = debt <= 0.000001;
+
+        return {
+            monthlyRate,
+            monthlyBudget,
+            saving,
+            cycleSpecial,
+            cycleProfit,
+            cycleContribution,
+            months,
+            totalInterest,
+            totalSpecial,
+            totalProfit,
+            totalContribution,
+            unusedProceeds,
+            netCost,
+            equivalent: finished
+    ? equivalentRate(loan, netCost, budget)
+    : null,
+            finished
+        };
+    }
+
+
+    function calculate() {
+
+        const loan = get("loan");
+        const interest = get("interest");
+        const t1 = get("tilgung1");
+        const t2 = get("tilgung2");
+
+        const additionalContribution =
+            get("additionalContribution");
+
+        const investmentReturn = get("investmentReturn");
+        const tax = get("investmentTax");
+        const cycle = get("cycle");
+
+        const error = document.getElementById("validationError");
+
+        const invalidInput = [...document.querySelectorAll("input")]
+            .some(input =>
+                input.value.trim() === "" ||
+                !Number.isFinite(Number(input.value))
+            );
+
+        if (
+            invalidInput ||
+            loan <= 0 ||
+            interest < 0 ||
+            t1 <= 0 ||
+            t2 <= 0 ||
+            t2 > t1 ||
+            additionalContribution < 0 ||
+            investmentReturn <= -100 ||
+            tax < 0 ||
+            tax > 100 ||
+            cycle < 1 ||
+            cycle > 50 ||
+            !Number.isInteger(cycle)
+        ) {
+
+            error.textContent =
+                "Please enter valid values. Reduced Tilgung must not exceed Standard Tilgung.";
+
+            error.classList.remove("d-none");
+
+            [
+                "budget",
+                "reducedRate",
+                "saving",
+                "additional",
+                "monthlyInvestment",
+                "annualInvestment"
+            ].forEach(id => set(id, "—"));
+
+            [
+                "strategyCards",
+                "results",
+                "savingsChart",
+                "specialResults"
+            ].forEach(id =>
+                document.getElementById(id).innerHTML = ""
+            );
+
+            return;
+        }
+
+        error.classList.add("d-none");
+
+
+        const budget = loan * (interest + t1) / 1200;
+
+        const reducedRate = loan * (interest + t2) / 1200;
+
+        const saving = Math.max(0, budget - reducedRate);
+
+        const monthlyContribution =
+            saving + additionalContribution;
+
+
+        set("budget", euro(budget));
+
+        set("reducedRate", euro(reducedRate));
+
+        set("saving", euro(saving));
+
+        set("additional", euro(additionalContribution));
+
+        set("monthlyInvestment", euro(monthlyContribution));
+
+        set("annualInvestment", euro(monthlyContribution * 12));
+
+
+        const a = simulate(
+            loan, interest, t1, budget,
+            "standard", 0, 0
+        );
+
+        const b = simulate(
+            loan, interest, t2, budget,
+            "cash", 0, 0, 1,
+            additionalContribution
+        );
+
+        const c = simulate(
+            loan, interest, t2, budget,
+            "monthly", investmentReturn, tax, 1,
+            additionalContribution
+        );
+
+        const d = simulate(
+            loan, interest, t2, budget,
+            "annual", investmentReturn, tax, cycle,
+            additionalContribution
+        );
+
+
+        const scenarios = [a, b, c, d];
+
+        const names = [
+            "Standard Repayment",
+            "Cash Sondertilgung",
+            "Monthly Investment",
+            "Annual Investment"
+        ];
+
+        const descriptions = [
+            "Standard monthly mortgage",
+            "Monthly savings · Annual Sondertilgung",
+            "Monthly investment · Annual liquidation",
+            "Annual investment · " + cycle + "-year cycle"
+        ];
+
+
+        const savings = s =>
+            a.finished && s.finished
+                ? a.netCost - s.netCost
+                : null;
+
+        const rateReduction = s =>
+            s.finished
+                ? interest - s.equivalent
+                : null;
+
+        const moneyResult = (s, value) =>
+            s.finished ? euro(value) : "—";
+
+        const bestCost = Math.min(
+            ...scenarios
+                .filter(s => s.finished)
+                .map(s => s.netCost)
+        );
+
+
+        document.getElementById("strategyCards").innerHTML =
+            scenarios.map((s, i) => {
+
+                const saved = savings(s);
+
+                const reduction = rateReduction(s);
+
+                const best = s.finished &&
+                    Math.abs(s.netCost - bestCost) < 0.005;
+
+                return `
+                    <div class="col-xl-3 col-md-6">
+
+                        <div class="card strategy-card strategy-${i + 1} p-3">
+
+                            <div class="strategy-name">
+                                ${i + 1}. ${names[i]}
+                            </div>
+
+                            <div class="strategy-description">
+                                ${descriptions[i]}
+                            </div>
+
+                            <div class="metric-label">
+                                Net Financing Cost
+                            </div>
+
+                            <div class="strategy-cost
+                                 ${best ? "positive" : ""}">
+
+                                ${moneyResult(s, s.netCost)}
+
+                            </div>
+
+                            <div class="small fw-semibold
+                                 ${saved === null ? "" : color(saved)}">
+
+                                ${saved === null ? "—" :
+                                  i === 0 ? "Reference strategy" :
+                                  signedEuro(saved) + " savings"}
+
+                            </div>
+
+                            <hr class="my-2">
+
+                            <div class="detail-line">
+                                <span>Initial Tilgung</span>
+                                <span>
+                                    ${percent(i === 0 ? t1 : t2)}
+                                </span>
+                            </div>
+
+                            <div class="detail-line">
+                                <span>Monthly mortgage</span>
+                                <span>${euro(s.monthlyRate)}</span>
+                            </div>
+
+                            <div class="detail-line">
+                                <span>Financing duration</span>
+                                <span class="text-primary">
+                                    ${s.finished
+                                        ? duration(s.months)
+                                        : "Over 100y"}
+                                </span>
+                            </div>
+
+                            <div class="detail-line">
+                                <span>Total interest</span>
+                                <span>
+                                    ${moneyResult(s, s.totalInterest)}
+                                </span>
+                            </div>
+
+                            <div class="detail-line">
+                                <span>
+                                    ${i === 1
+                                        ? "Total Cash Savings"
+                                        : "Total Investment"}
+                                </span>
+                                <span>
+                                    ${moneyResult(s, s.totalContribution)}
+                                </span>
+                            </div>
+
+                            <div class="detail-line">
+                                <span>Total Profit After Tax</span>
+                                <span class="${color(s.totalProfit)}">
+                                    ${moneyResult(s, s.totalProfit)}
+                                </span>
+                            </div>
+
+                            <div class="detail-line">
+                                <span>
+                                    ${i === 0 ? "Total Sondertilgung" :
+                                      i === 1 ? "Total Sondertilgung from Cash" :
+                                      "Total Sondertilgung from Investment"}
+                                </span>
+                                <span>
+                                    ${moneyResult(s, s.totalSpecial)}
+                                </span>
+                            </div>
+
+                            <div class="rate-box">
+
+                                <div class="metric-label">
+                                    Equivalent Interest Rate
+                                </div>
+
+                                <div class="d-flex justify-content-between
+                                            align-items-end">
+
+                                    <div class="rate-value
+                                         ${reduction === null
+                                            ? ""
+                                            : color(reduction)}">
+
+                                        ${s.finished
+                                            ? percent(s.equivalent)
+                                            : "—"}
+
+                                    </div>
+
+                                    <div class="small fw-semibold
+                                         ${reduction === null
+                                            ? ""
+                                            : color(reduction)}">
+
+                                        ${reduction === null
+                                            ? "—"
+                                            : signedPercent(reduction)
+                                                .replace(" %", " pp")}
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+                `;
+
+            }).join("");
+
+
+        document.getElementById("results").innerHTML =
+            scenarios.map((s, i) => {
+
+                const saved = savings(s);
+
+                const reduction = rateReduction(s);
+
+                const best = s.finished &&
+                    Math.abs(s.netCost - bestCost) < 0.005;
+
+                return `
+                    <tr class="${best ? "best-row" : ""}">
+
+                        <td class="fw-semibold">
+                            ${i + 1}. ${names[i]}
+                        </td>
+
+                        <td>
+                            ${percent(i === 0 ? t1 : t2)}
+                        </td>
+
+                        <td>
+                            ${euro(s.monthlyRate)}
+                        </td>
+
+                        <td>
+                            ${euro(s.monthlyBudget)}
+                        </td>
+
+                        <td class="text-primary fw-semibold">
+                            ${s.finished
+                                ? duration(s.months)
+                                : "Over 100y"}
+                        </td>
+
+                        <td>
+                            ${moneyResult(s, s.totalInterest)}
+                        </td>
+
+                        <td class="${color(s.totalProfit)}">
+                            ${moneyResult(s, s.totalProfit)}
+                        </td>
+
+                        <td class="fw-bold ${best ? "positive" : ""}">
+                            ${moneyResult(s, s.netCost)}
+                        </td>
+
+                        <td class="fw-bold
+                            ${saved === null ? "" : color(saved)}">
+
+                            ${saved === null ? "—" :
+                              i === 0 ? "Reference" :
+                              signedEuro(saved)}
+
+                        </td>
+
+                        <td class="fw-bold
+                            ${reduction === null ? "" : color(reduction)}">
+
+                            ${s.finished
+                                ? percent(s.equivalent)
+                                : "—"}
+
+                        </td>
+
+                    </tr>
+                `;
+
+            }).join("");
+
+
+        const maxSavings = Math.max(
+            1,
+            ...scenarios.map(s =>
+                Math.abs(savings(s) ?? 0)
+            )
+        );
+
+
+        document.getElementById("savingsChart").innerHTML =
+            scenarios.map((s, i) => {
+
+                const saved = savings(s);
+
+                const width = saved === null
+                    ? 0
+                    : Math.abs(saved) / maxSavings * 100;
+
+                const barColor = saved > 0
+                    ? "#438e80"
+                    : saved < 0
+                        ? "#d16b6b"
+                        : "#94a3b8";
+
+                return `
+                    <div class="mb-3">
+
+                        <div class="d-flex justify-content-between mb-1">
+
+                            <span>${names[i]}</span>
+
+                            <span class="fw-semibold
+                                  ${saved === null ? "" : color(saved)}">
+
+                                ${saved === null
+                                    ? "—"
+                                    : signedEuro(saved)}
+
+                            </span>
+
+                        </div>
+
+                        <div class="chart-track">
+
+                            <div class="chart-bar"
+                                 style="width:${width}%;
+                                        background:${barColor}">
+                            </div>
+
+                        </div>
+
+                    </div>
+                `;
+
+            }).join("");
+
+
+        document.getElementById("specialResults").innerHTML =
+            scenarios.slice(1).map((s, i) => {
+
+                return `
+                    <tr>
+
+                        <td class="fw-semibold">
+                            ${names[i + 1]}
+                        </td>
+
+                        <td>
+                            ${i === 2 ? cycle : 1}
+                            ${(i === 2 ? cycle : 1) === 1
+                                ? "year" : "years"}
+                        </td>
+
+                        <td>
+                            ${euro(s.cycleContribution)}
+                        </td>
+
+                        <td class="${color(s.cycleProfit)}">
+                            ${euro(s.cycleProfit)}
+                        </td>
+
+                        <td class="fw-bold positive">
+                            ${euro(s.cycleSpecial)}
+                        </td>
+
+                    </tr>
+                `;
+
+            }).join("");
+    }
+
+
+    function resetInputs() {
+
+        const defaults = {
+            loan: 500000,
+            interest: 4.5,
+            tilgung1: 2,
+            tilgung2: 1.5,
+            additionalContribution: 0,
+            investmentReturn: 8,
+            investmentTax: 26.375,
+            cycle: 5
+        };
+
+        Object.entries(defaults).forEach(([id, value]) => {
+            document.getElementById(id).value = value;
+        });
+
+        calculate();
+    }
+
+
+    document.querySelectorAll("input").forEach(input => {
+        input.addEventListener("input", calculate);
+    });
+
+    calculate();
+
+</script>
+
+</body>
+</html>
